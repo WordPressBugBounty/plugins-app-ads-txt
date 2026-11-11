@@ -1,7 +1,5 @@
 <?php
 
-require __DIR__ . '/vendor/persist-admin-notices-dismissal/persist-admin-notices-dismissal.php';
-add_action( 'admin_init', array('PAnD', 'init') );
 class adtm__settings {
     function __construct() {
         // stuff to do when the plugin is loaded
