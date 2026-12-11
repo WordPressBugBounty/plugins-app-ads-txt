@@ -8,7 +8,7 @@
         'target' => array(),
         'class' => array(),
         ),
-        ) ), esc_url( $host_url . '/ads.txt' ) ); ?></p>
+        ) ), esc_url( home_url( '/ads.txt' ) ) ); ?></p>
 
     </div>
 
