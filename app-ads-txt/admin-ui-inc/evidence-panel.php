@@ -61,15 +61,15 @@ $adtm_evidence_last_scan = isset( $adtm_evidence_payload['finished_at'] ) ? strt
 				</tr>
 			</thead>
 			<tbody>
-				<?php foreach ( $adtm_evidence_observations as $observation ) : ?>
-					<?php $adtm_evidence = isset( $observation['evidence'] ) && is_array( $observation['evidence'] ) ? $observation['evidence'] : array(); ?>
+				<?php foreach ( $adtm_evidence_observations as $adtm_evidence_observation ) : ?>
+					<?php $adtm_evidence = isset( $adtm_evidence_observation['evidence'] ) && is_array( $adtm_evidence_observation['evidence'] ) ? $adtm_evidence_observation['evidence'] : array(); ?>
 					<tr>
-						<td><?php echo esc_html( isset( $adtm_evidence['file'] ) ? $adtm_evidence['file'] : adtm_evidence_object_file( $observation ) ); ?></td>
+						<td><?php echo esc_html( isset( $adtm_evidence['file'] ) ? $adtm_evidence['file'] : adtm_evidence_object_file( $adtm_evidence_observation ) ); ?></td>
 						<td><?php echo esc_html( isset( $adtm_evidence['line'] ) ? $adtm_evidence['line'] : '-' ); ?></td>
-						<td><?php echo esc_html( adtm_evidence_severity_label( isset( $observation['severity'] ) ? $observation['severity'] : 'info' ) ); ?></td>
-						<td><?php echo esc_html( adtm_evidence_issue_label( isset( $observation['check_id'] ) ? $observation['check_id'] : '' ) ); ?></td>
+						<td><?php echo esc_html( adtm_evidence_severity_label( isset( $adtm_evidence_observation['severity'] ) ? $adtm_evidence_observation['severity'] : 'info' ) ); ?></td>
+						<td><?php echo esc_html( adtm_evidence_issue_label( isset( $adtm_evidence_observation['check_id'] ) ? $adtm_evidence_observation['check_id'] : '' ) ); ?></td>
 						<td><code><?php echo esc_html( adtm_evidence_raw_value( $adtm_evidence ) ); ?></code></td>
-						<td><?php echo esc_html( isset( $observation['suggested_fix']['message'] ) ? $observation['suggested_fix']['message'] : '' ); ?></td>
+						<td><?php echo esc_html( isset( $adtm_evidence_observation['suggested_fix']['message'] ) ? $adtm_evidence_observation['suggested_fix']['message'] : '' ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>

@@ -1,14 +1,14 @@
-=== Ads.txt & App-ads.txt Manager for WordPress ===
+=== Ads.txt & App-ads.txt Manager ===
 Contributors: the-rock, pagup, freemius
 Tags: Adstxt, App-adstxt, Ads.txt, Ads, Advertising
 Requires at least: 4.1
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 1.1.15
+Stable tag: 1.1.16
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-App-ads.txt & Ads.txt manager allows you to create, manage & publish your app-ads.txt & ads.txt file from your WordPress dashboard. Avoid revenue loss & better Manage your .txt file.
+Manage ads.txt in WordPress. Add authorized sellers, check entries for errors and publish updates. Edit app-ads.txt with Premium.
 
 == Description ==
 
@@ -100,6 +100,9 @@ Source : https://support.vungle.com/hc/en-us/articles/360029177591-App-ads-text
 2. App-ads.txt & Ads.txt Manager
 
 == Changelog ==
+
+= 1.1.16 =
+* Fixed a fatal error when saving settings on WordPress 4.1 through 4.6 and a PHP deprecation notice on first save. Repeated saves now preserve quotes, backslashes and ampersands in editable seller records and custom rules. Clarified that editing app-ads.txt requires Premium.
 
 = 1.1.15 =
 * Fixed: the "Your ads.txt" and "Your app-ads.txt" links of the settings page point to the files your site serves, also when WordPress is installed in a subfolder, and the page no longer logs a PHP warning.

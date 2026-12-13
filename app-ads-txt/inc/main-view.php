@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+?>
 <div class="wrap adtm-containter">
 
         <h2><span class="dashicons dashicons-media-text" style="margin-top: 6px; font-size: 24px;"></span> Ads.txt & App-Ads.txt Manager <?php 
@@ -81,7 +86,7 @@ if ( $active_tab == 'adtm-settings' ) {
         <div class="adtm-alert adtm-warning">
             <span class="closebtn">&times;</span>
             <?php 
-    echo __( 'Warning: make sure to clear your cache after saving changes.', 'app-ads-txt' );
+    echo esc_html__( 'Warning: make sure to clear your cache after saving changes.', 'app-ads-txt' );
     ?>
         </div>
 
@@ -134,10 +139,12 @@ if ( $active_tab == 'adtm-settings' ) {
             <p><?php 
     echo esc_html__( 'If app-ads.txt is still not working. Please try to save Settings >', 'app-ads-txt' );
     ?> <a href="options-permalink.php"><?php 
-    echo __( 'Permalinks', 'app-ads-txt' );
+    echo esc_html__( 'Permalinks', 'app-ads-txt' );
     ?></a>
             &nbsp; <?php 
-    echo sprintf( wp_kses( __( '(Check <a href="%s" target="_blank">Screenshot</a>)', 'app-ads-txt' ), array(
+    echo sprintf( wp_kses(
+        /* translators: %s: address of the screenshot of the Permalinks settings. */
+        __( '(Check <a href="%s" target="_blank">Screenshot</a>)', 'app-ads-txt' ), array(
         'a' => array(
             'href'   => array(),
             'target' => array(),
@@ -150,7 +157,7 @@ if ( $active_tab == 'adtm-settings' ) {
         <div class="adtm-alert adtm-success">
             <span class="closebtn">&times;</span>
             <?php 
-    echo __( 'Make sure search engines can crawl your .txt files. Optimize your robots.txt with', 'app-ads-txt' );
+    echo esc_html__( 'Make sure search engines can crawl your .txt files. Optimize your robots.txt with', 'app-ads-txt' );
     ?> <a href="https://wordpress.org/plugins/better-robots-txt/">Better Robots.txt</a>
         </div>
         
@@ -162,7 +169,7 @@ if ( $active_tab == 'adtm-settings' ) {
                 <span class="dashicons dashicons-editor-help"></span>
                 <span class="adtm-tooltiptext">
                     <?php 
-    echo __( 'Just a sample for copy-paste purpose. Make sure to change itaccordingaly inside custom rules box.', 'app-ads-txt' );
+    echo esc_html__( 'Just a sample for copy-paste purpose. Make sure to change itaccordingaly inside custom rules box.', 'app-ads-txt' );
     ?>
                 </span>
             </div>

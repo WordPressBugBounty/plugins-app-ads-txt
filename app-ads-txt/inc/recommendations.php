@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 $plugins = array(
     array(
         "name" => __( "Schema App Structured Data by Hunch Manifest", 'app-ads-txt' ),
@@ -41,7 +45,7 @@ $plugins = array(
 ?>
 <h3>
     <?php 
-echo __( 'Top plugins for SEO performance:', 'app-ads-txt' );
+echo esc_html__( 'Top plugins for SEO performance:', 'app-ads-txt' );
 ?>
 </h3>
 
@@ -49,49 +53,46 @@ echo __( 'Top plugins for SEO performance:', 'app-ads-txt' );
 
     <div class="adtm-note" style="background-color: #fff; margin: 10px 0;">
         <p><?php 
-echo __( "App-Ads.txt & Ads.txt Manager by Pagup provides a selection of plugins allowing to keep your website healthy, get better results on Search engines and increase your sales for ecommerce solutions.", 'app-ads-txt' );
+echo esc_html__( "App-Ads.txt & Ads.txt Manager by Pagup provides a selection of plugins allowing to keep your website healthy, get better results on Search engines and increase your sales for ecommerce solutions.", 'app-ads-txt' );
 ?></p>
     </div>
 
     <div class="adtm-row">
         
         <?php 
-$last = count( $plugins ) - 1;
-foreach ( $plugins as $i => $plugin ) {
-    $isFirst = $i == 0;
-    $isLast = $i == $last;
+foreach ( $plugins as $plugin ) {
     ?>
             <div class="adtm-column col-4 col-link">
                 <div class="link-box">
                     <h3 title="<?php 
-    echo $plugin['name'];
+    echo esc_attr( $plugin['name'] );
     ?>"><?php 
-    echo mb_strimwidth(
+    echo esc_html( mb_strimwidth(
         $plugin['name'],
         0,
         48,
         "..."
-    );
+    ) );
     ?></h3>
 
                     <p><img src="<?php 
-    echo plugin_dir_url( __FILE__ ) . $plugin['img'];
+    echo esc_url( plugin_dir_url( __FILE__ ) . $plugin['img'] );
     ?>" />
                         <?php 
-    echo mb_strimwidth(
+    echo esc_html( mb_strimwidth(
         $plugin['desc'],
         0,
         105,
         "..."
-    );
+    ) );
     ?>
                     </p>
 
                     <a href="<?php 
-    echo $plugin['link'];
+    echo esc_url( $plugin['link'] );
     ?>" class="link-btn" target="_blank">
                         <?php 
-    echo __( 'Download', 'app-ads-txt' );
+    echo esc_html__( 'Download', 'app-ads-txt' );
     ?>
                     </a>
                 </div>
@@ -109,7 +110,9 @@ foreach ( $plugins as $i => $plugin ) {
        
     <div class="adtm-note" style="background-color: #60DABF; margin: 10px 0;">
         <h2 style="font-size: 20px; text-align: center"><span class="dashicons dashicons-lock" style="font-size: 28px; margin-top: -3px;"></span>  &nbsp; <?php 
-echo sprintf( wp_kses( __( 'Upgrade to <a href="%s">PRO version</a> to UNLOCK 12 additional awesome plugins recommendations for SEO & Conversion performance', 'app-ads-txt' ), array(
+echo sprintf( wp_kses(
+    /* translators: %s: address of the page where the Pro version is purchased. */
+    __( 'Upgrade to <a href="%s">PRO version</a> to UNLOCK 12 additional awesome plugins recommendations for SEO & Conversion performance', 'app-ads-txt' ), array(
     'a' => array(
         'href' => array(),
     ),
@@ -123,7 +126,7 @@ echo sprintf( wp_kses( __( 'Upgrade to <a href="%s">PRO version</a> to UNLOCK 12
     
     <div class="adtm-note" style="background-color: #fff; margin: 10px 0;">
         <p><?php 
-echo __( "Want to suggest another plugin ? ... Send us a message at support@better-robots.com", 'app-ads-txt' );
+echo esc_html__( "Want to suggest another plugin ? ... Send us a message at support@better-robots.com", 'app-ads-txt' );
 ?></p>
     </div>
     

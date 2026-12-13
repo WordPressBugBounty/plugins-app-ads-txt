@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+?>
 <div class="vidseo-main">
 
     <h2 class="vidseo_heading"><?php echo esc_html__( 'Method 1: Generate Transcript of a YouTube Video', 'app-ads-txt' ); ?></h2>

@@ -7,7 +7,7 @@
 
 namespace Pagup\AppAdsTxt\Evidence;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'PAGUP_APP_ADS_EVIDENCE_TESTING' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

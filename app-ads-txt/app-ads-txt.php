@@ -4,8 +4,10 @@
 * Plugin Name: Ads.txt & App-ads.txt Manager
 * Description: App-ads.txt & Ads.txt manager allows you to create, manage & publish your app-ads.txt & ads.txt files from your WordPress dashboard.
 * Author: Pagup
-* Version: 1.1.15
+* Version: 1.1.16
 * Author URI: https://pagup.com/
+* License: GPLv2 or later
+* License URI: http://www.gnu.org/licenses/gpl-2.0.html
 * Text Domain: app-ads-txt
 * Domain Path: /languages/
 */
@@ -82,7 +84,12 @@ if ( function_exists( 'adtm__fs' ) ) {
     ) {
         $break = "<br><br>";
         $more_plugins = '<p><a target="_blank" href="https://wordpress.org/plugins/meta-tags-for-seo/">Meta Tags for SEO</a>, <a target="_blank" href="https://wordpress.org/plugins/automatic-internal-links-for-seo/">Auto internal links for SEO</a>, <a target="_blank" href="https://wordpress.org/plugins/bulk-image-alt-text-with-yoast/">Bulk auto image Alt Text</a>, <a target="_blank" href="https://wordpress.org/plugins/bulk-image-title-attribute/">Bulk auto image Title Tag</a>, <a target="_blank" href="https://wordpress.org/plugins/mobilook/">Mobile view</a>, <a target="_blank" href="https://wordpress.org/plugins/better-robots-txt/">Wordpress Better-Robots.txt</a>, <a target="_blank" href="https://wordpress.org/plugins/wp-google-street-view/">Wp Google Street View</a>, <a target="_blank" href="https://wordpress.org/plugins/vidseo/">VidSeo</a>, ...</p>';
-        return sprintf( esc_html__( 'Hey %1$s, %2$s Click on Allow & Continue to start optimizing your app-ads.txt and ads-txt files. %2$s Never miss an important update -- opt-in to our security and feature updates notifications. %2$s See you on the other side.', 'app-ads-txt' ), $user_first_name, $break ) . $more_plugins;
+        return sprintf(
+            /* translators: 1: first name of the user, 2: line breaks between the paragraphs of the message. */
+            esc_html__( 'Hey %1$s, %2$s Click on Allow & Continue to start optimizing your app-ads.txt and ads-txt files. %2$s Never miss an important update -- opt-in to our security and feature updates notifications. %2$s See you on the other side.', 'app-ads-txt' ),
+            esc_html( $user_first_name ),
+            $break
+        ) . $more_plugins;
     }
 
     adtm__fs()->add_filter(
@@ -179,6 +186,7 @@ if ( function_exists( 'adtm__fs' ) ) {
             }
             $output .= "\n";
             $output .= "# This app-ads.txt file was created by App-ads.txt & Ads.txt Manager Plugin. https://www.better-robots.com/";
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Body of the text/plain /app-ads.txt response, sanitized when saved. HTML escaping would alter the records ("&" would become "&amp;").
             echo $output;
             exit;
         }
@@ -210,6 +218,7 @@ if ( function_exists( 'adtm__fs' ) ) {
             }
             $output .= "\n";
             $output .= "# This ads.txt file was created by App-ads.txt & Ads.txt Manager Plugin. https://www.better-robots.com/";
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Body of the text/plain /ads.txt response, sanitized when saved. HTML escaping would alter the records ("&" would become "&amp;").
             echo $output;
             exit;
         }

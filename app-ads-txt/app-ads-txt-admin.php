@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class adtm__settings {
     function __construct() {
         // stuff to do when the plugin is loaded
@@ -11,17 +15,20 @@ class adtm__settings {
                 filemtime( plugin_dir_path( __FILE__ ) . 'assets/adtm-styles-admin.css' )
             );
             wp_enqueue_style( 'adtm__admin-styles' );
+            // Both scripts use jQuery when they load; they run in the footer, after the settings form.
             wp_register_script(
                 'adtm__repeater',
                 plugin_dir_url( __FILE__ ) . 'vendor/form-repeater/isia-form-repeater.js',
-                array(),
-                filemtime( plugin_dir_path( __FILE__ ) . 'vendor/form-repeater/isia-form-repeater.js' )
+                array( 'jquery' ),
+                filemtime( plugin_dir_path( __FILE__ ) . 'vendor/form-repeater/isia-form-repeater.js' ),
+                true
             );
             wp_register_script(
                 'adtm__admin-script',
                 plugin_dir_url( __FILE__ ) . 'assets/adtm-script-admin.js',
-                array(),
-                filemtime( plugin_dir_path( __FILE__ ) . 'assets/adtm-script-admin.js' )
+                array( 'jquery', 'adtm__repeater' ),
+                filemtime( plugin_dir_path( __FILE__ ) . 'assets/adtm-script-admin.js' ),
+                true
             );
             wp_enqueue_script( 'adtm__repeater' );
             wp_enqueue_script( 'adtm__admin-script' );
@@ -103,6 +110,52 @@ class adtm__settings {
         return isset( $plugin_data['Version'] ) ? $plugin_data['Version'] : '';
     }
 
+    /**
+     * Sanitizes the records of the settings form: sanitize_text_field() on every value, at any depth.
+     */
+    function adtm__sanitize_array( $array ) {
+        foreach ( (array) $array as $k => $v ) {
+            if ( is_array( $v ) ) {
+                $array[$k] = $this->adtm__sanitize_array( $v );
+            } else {
+                $array[$k] = sanitize_text_field( $v );
+            }
+        }
+        return $array;
+    }
+
+    /**
+     * Sanitizes a multiline field where sanitize_textarea_field() is missing (WordPress 4.1 to 4.6).
+     *
+     * The steps are those of sanitize_textarea_field() since WordPress 4.7: invalid UTF-8 removed, tags
+     * stripped, outer whitespace trimmed, percent-encoded octets removed. Line breaks are kept.
+     */
+    function adtm__sanitize_textarea_fallback( $str ) {
+        if ( is_object( $str ) || is_array( $str ) ) {
+            return '';
+        }
+        $filtered = wp_check_invalid_utf8( (string) $str );
+        if ( false !== strpos( $filtered, '<' ) ) {
+            $filtered = wp_pre_kses_less_than( $filtered );
+            // This will strip extra whitespace for us.
+            $filtered = wp_strip_all_tags( $filtered, false );
+            // Use HTML entities in a special case to make sure that later newline stripping stages cannot lead to a functional tag.
+            $filtered = str_replace( "<\n", "&lt;\n", $filtered );
+        }
+        $filtered = trim( $filtered );
+        // Remove percent-encoded characters.
+        $found = false;
+        while ( preg_match( '/%[a-f0-9]{2}/i', $filtered, $match ) ) {
+            $filtered = str_replace( $match[0], '', $filtered );
+            $found = true;
+        }
+        if ( $found ) {
+            // Strip out the whitespace that may now exist after removing percent-encoded characters.
+            $filtered = trim( preg_replace( '/ +/', ' ', $filtered ) );
+        }
+        return $filtered;
+    }
+
     // Settings function
     function adtm__settings_page() {
         global $adtm;
@@ -123,37 +176,39 @@ class adtm__settings {
         $active_tab = ( isset( $_GET['tab'] ) && in_array( $active_tab, $adtm__safe ) ? $active_tab : 'adtm-settings' );
         // purchase notification
         $purchase_url = "options-general.php?page=adtm-pricing";
-        $get_pro = sprintf( wp_kses( __( '<a href="%s">Get Pro version</a> to enable', 'app-ads-txt' ), array(
-            'a' => array(
-                'href'   => array(),
-                'target' => array(),
+        $get_pro = sprintf(
+            wp_kses(
+                /* translators: %s: address of the page where the Pro version is purchased. */
+                __( '<a href="%s">Get Pro version</a> to enable', 'app-ads-txt' ),
+                array(
+                    'a' => array(
+                        'href'   => array(),
+                        'target' => array(),
+                    ),
+                )
             ),
-        ) ), esc_url( $purchase_url ) );
+            esc_url( $purchase_url )
+        );
         if ( isset( $_POST['update'] ) ) {
             // check if user is authorised
             if ( function_exists( 'current_user_can' ) && !current_user_can( 'manage_options' ) ) {
                 die( 'Sorry, not allowed...' );
             }
             check_admin_referer( 'adtm__settings' );
-            function sanitize_adtm__array(  $array  ) {
-                foreach ( (array) $array as $k => $v ) {
-                    if ( is_array( $v ) ) {
-                        $array[$k] = sanitize_adtm__array( $v );
-                    } else {
-                        $array[$k] = sanitize_text_field( $v );
-                    }
-                }
-                return $array;
+            // Before the first save the option does not exist: start from an empty set of settings.
+            if ( ! is_array( $adtm__options ) ) {
+                $adtm__options = array();
             }
-
-            $adtm__options['app-ads'] = ( isset( $_POST['ads_field_id'] ) && !empty( $_POST['ads_field_id'] ) ? sanitize_adtm__array( $_POST['ads_field_id'] ) : "" );
-            $adtm__options['app-ads-custom'] = ( isset( $_POST['app-ads-custom'] ) && !empty( $_POST['app-ads-custom'] ) ? sanitize_textarea_field( $_POST['app-ads-custom'] ) : "" );
+            // Every value is unslashed once, then sanitized. Records go through adtm__sanitize_array(), which applies
+            // sanitize_text_field() to each field. The multiline rules keep their line breaks: sanitize_textarea_field()
+            // where it exists (WordPress 4.7 and later), otherwise the same steps in adtm__sanitize_textarea_fallback().
+            $adtm__options['app-ads'] = ( isset( $_POST['ads_field_id'] ) && !empty( $_POST['ads_field_id'] ) ? $this->adtm__sanitize_array( wp_unslash( $_POST['ads_field_id'] ) ) : "" ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitized by adtm__sanitize_array().
+            $adtm__options['app-ads-custom'] = ( isset( $_POST['app-ads-custom'] ) && !empty( $_POST['app-ads-custom'] ) ? ( function_exists( 'sanitize_textarea_field' ) ? sanitize_textarea_field( wp_unslash( $_POST['app-ads-custom'] ) ) : $this->adtm__sanitize_textarea_fallback( wp_unslash( $_POST['app-ads-custom'] ) ) ) : "" ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- adtm__sanitize_textarea_fallback() runs the steps of sanitize_textarea_field() before WordPress 4.7.
             // remove settings on plugin deactivation
-            $adtm__options['remove_settings'] = ( isset( $_POST['remove_settings'] ) && in_array( $_POST['remove_settings'], $adtm__safe ) ? sanitize_text_field( $_POST['remove_settings'] ) : false );
+            $adtm__options['remove_settings'] = ( isset( $_POST['remove_settings'] ) && in_array( wp_unslash( $_POST['remove_settings'] ), $adtm__safe ) ? sanitize_text_field( wp_unslash( $_POST['remove_settings'] ) ) : false );
             // Ads.txt Settings
-            $adtm__options['ads-txt'] = ( isset( $_POST['ads_txt_field_id'] ) && !empty( $_POST['ads_txt_field_id'] ) ? sanitize_adtm__array( $_POST['ads_txt_field_id'] ) : "" );
-            $ads_txt_custom = ( isset( $_POST['ads-txt-custom'] ) ? sanitize_textarea_field( wp_unslash( $_POST['ads-txt-custom'] ) ) : "" );
-            $adtm__options['ads-txt-custom'] = ( isset( $_POST['ads-txt-custom'] ) && !empty( $_POST['ads-txt-custom'] ) ? $ads_txt_custom : "" );
+            $adtm__options['ads-txt'] = ( isset( $_POST['ads_txt_field_id'] ) && !empty( $_POST['ads_txt_field_id'] ) ? $this->adtm__sanitize_array( wp_unslash( $_POST['ads_txt_field_id'] ) ) : "" ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitized by adtm__sanitize_array().
+            $adtm__options['ads-txt-custom'] = ( isset( $_POST['ads-txt-custom'] ) && !empty( $_POST['ads-txt-custom'] ) ? ( function_exists( 'sanitize_textarea_field' ) ? sanitize_textarea_field( wp_unslash( $_POST['ads-txt-custom'] ) ) : $this->adtm__sanitize_textarea_fallback( wp_unslash( $_POST['ads-txt-custom'] ) ) ) : "" ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- adtm__sanitize_textarea_fallback() runs the steps of sanitize_textarea_field() before WordPress 4.7.
             update_option( 'app-ads-txt', $adtm__options );
             // update options
             echo '<div class="notice notice-success is-dismissible"><p><strong>' . esc_html__( 'Settings saved.', 'app-ads-txt' ) . '</strong></p></div>';
@@ -243,7 +298,7 @@ class adtm__settings {
         <div class="adtm-alert adtm-warning">
             <span class="closebtn">&times;</span>
             <?php 
-            echo __( 'Warning: make sure to clear your cache after saving changes.', 'app-ads-txt' );
+            echo esc_html__( 'Warning: make sure to clear your cache after saving changes.', 'app-ads-txt' );
             ?>
         </div>
 
@@ -298,15 +353,22 @@ class adtm__settings {
             <p><?php 
             echo esc_html__( 'If app-ads.txt is still not working. Please try to save Settings >', 'app-ads-txt' );
             ?> <a href="options-permalink.php"><?php 
-            echo __( 'Permalinks', 'app-ads-txt' );
+            echo esc_html__( 'Permalinks', 'app-ads-txt' );
             ?></a>
             &nbsp; <?php 
-            echo sprintf( wp_kses( __( '(Check <a href="%s" target="_blank">Screenshot</a>)', 'app-ads-txt' ), array(
-                'a' => array(
-                    'href'   => array(),
-                    'target' => array(),
+            echo sprintf(
+                wp_kses(
+                    /* translators: %s: address of the screenshot of the Permalinks settings. */
+                    __( '(Check <a href="%s" target="_blank">Screenshot</a>)', 'app-ads-txt' ),
+                    array(
+                        'a' => array(
+                            'href'   => array(),
+                            'target' => array(),
+                        ),
+                    )
                 ),
-            ) ), esc_url( plugin_dir_url( __FILE__ ) . '/assets/imgs/permalinks.png' ) );
+                esc_url( plugin_dir_url( __FILE__ ) . '/assets/imgs/permalinks.png' )
+            );
             ?></p>
 
         </div>
@@ -314,7 +376,7 @@ class adtm__settings {
         <div class="adtm-alert adtm-success">
             <span class="closebtn">&times;</span>
             <?php 
-            echo __( 'Make sure search engines can crawl your .txt files. Optimize your robots.txt with', 'app-ads-txt' );
+            echo esc_html__( 'Make sure search engines can crawl your .txt files. Optimize your robots.txt with', 'app-ads-txt' );
             ?> <a href="https://wordpress.org/plugins/better-robots-txt/">Better Robots.txt</a>
         </div>
         
@@ -326,7 +388,7 @@ class adtm__settings {
                 <span class="dashicons dashicons-editor-help"></span>
                 <span class="adtm-tooltiptext">
                     <?php 
-            echo __( 'Just a sample for copy-paste purpose. Make sure to change itaccordingaly inside custom rules box.', 'app-ads-txt' );
+            echo esc_html__( 'Just a sample for copy-paste purpose. Make sure to change itaccordingaly inside custom rules box.', 'app-ads-txt' );
             ?>
                 </span>
             </div>

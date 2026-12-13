@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * Tells whether the rating notice is currently dismissed.
  *
@@ -58,13 +62,20 @@ function adtm_notice_rate()
             <div id="adtm-rating-notice" class="notice adtm-notice notice-success is-dismissible">
                 <p class="adtm-p"><?php 
     $rating_url = "https://wordpress.org/support/plugin/app-ads-txt/reviews/?rate=5#new-post";
-    $show_support = sprintf( wp_kses( __( 'Show support for App-ads.txt & Ads.txt Manager with a 5-star rating » <a href="%s" target="_blank">Click here</a>', 'app-ads-txt' ), array(
+    $show_support = sprintf( wp_kses(
+        /* translators: %s: address of the review form of the plugin on WordPress.org. */
+        __( 'Show support for App-ads.txt & Ads.txt Manager with a 5-star rating » <a href="%s" target="_blank">Click here</a>', 'app-ads-txt' ), array(
         'a' => array(
         'href'   => array(),
         'target' => array(),
     ),
     ) ), esc_url( $rating_url ) );
-    echo  $show_support ;
+    echo wp_kses( $show_support, array(
+        'a' => array(
+        'href'   => array(),
+        'target' => array(),
+    ),
+    ) );
     ?></p>
             </div>
     <?php 
